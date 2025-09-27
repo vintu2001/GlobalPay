@@ -1,0 +1,48 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: payment-acquisition-service
+  
+  datasource:
+    url: jdbc:postgresql://localhost:5432/globalpay
+    username: globalpay
+    password: globalpay123
+    driver-class-name: org.postgresql.Driver
+  
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+  
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+    consumer:
+      group-id: acquisition-service-group
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "*"
+
+jwt:
+  secret: ${JWT_SECRET:your-256-bit-secret-key-for-globalpay-payment-platform}
+  expiration: 86400000
+
+payment:
+  vendor:
+    api-key: ${PAYMENT_VENDOR_API_KEY:sk_test_mock_key}
+    base-url: ${PAYMENT_VENDOR_BASE_URL:https://api.stripe.com/v1}
+
+logging:
+  level:
+    com.globalpay: DEBUG
+    org.springframework.kafka: INFO
+
